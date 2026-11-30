@@ -4,9 +4,9 @@ Contributors: pluginsware, freemius
 Donate link: https://pluginsware.com/
 Tags: business directory, classifieds, directory, listings, real estate
 Requires at least: 6.3
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 5.6.20
-Stable tag: 3.5.3
+Stable tag: 3.5.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -169,6 +169,17 @@ See our [FAQ](https://pluginsware.com/faq/) page, which is updated more regularl
 5. Others
 
 == Changelog ==
+
+= 3.5.5 =
+
+* Security Fix: A logged-in user with Subscriber access or above could permanently delete any media file on the site, including files uploaded by administrators, by adding it to their own listing; listing images are now checked for ownership when a listing is saved and again before any file is deleted. Thanks to the security researcher "[Mohammed Nadeem Mansoori](https://www.linkedin.com/in/mohammed-nadeem-mansoori/)".
+* Security Fix: Logged-out visitors could delete media files that have no author through the listing image delete action.
+* Security Fix: A logged-in user with Subscriber access or above could add markup to a listing description that ran JavaScript in the browser of anyone who viewed the listing, including administrators, through the listing image gallery. Thanks to the security researcher "Santh" from [Patchstack](https://patchstack.com/).
+* Security Fix: (Premium) The style attributes of the [acadp_carousel_slider] and [acadp_banner_rotator] shortcodes were not sanitized, which allowed users with Contributor access or above to inject JavaScript.
+* Security Fix: A logged-in user with Subscriber access or above could add markup to a listing description that ran JavaScript in the browser of anyone who viewed the listing, including administrators, through the plugin's script loader and the range slider field (CVE-2026-136521). Thanks to the security researcher "[Mohamed Amgad Khater](https://www.wordfence.com/threat-intel/vulnerabilities/researchers/id/8221)" from [Wordfence](https://www.wordfence.com/).
+* Security Fix: A user with Contributor access or above could add markup that ran JavaScript through the plugin's popup windows, using a crafted target value, when clicked.
+* Fix: Loading WordPress from the command line, such as with WP-CLI or a server cron job, no longer logs "Undefined array key REQUEST_METHOD" PHP warnings.
+* Fix: In the search form, choosing a category sometimes left its subcategories unloaded and its radio button hidden until the page was reloaded.
 
 = 3.5.3 =
 
@@ -624,6 +635,6 @@ This is a major release and the plugin's front-end HTML layouts have been comple
 
 == Upgrade Notice ==
 
-= 3.5.3 =
+= 3.5.5 =
 
-Adds Google reCAPTCHA v3 support. Existing sites stay on reCAPTCHA v2. [See changelog](https://wordpress.org/plugins/advanced-classifieds-and-directory-pro/#developers)
+Security release. Fixes several vulnerabilities that let users delete media files or run JavaScript on your site. Please update as soon as possible. [See changelog](https://wordpress.org/plugins/advanced-classifieds-and-directory-pro/#developers)

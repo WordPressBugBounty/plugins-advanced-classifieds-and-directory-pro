@@ -82,9 +82,22 @@ if ( ! window.ACADPMediaUploader ) {
 	 */
 	$(function() {			
 		
-		// Load the required script files.
+		// Load the required script files. Only the plugin's own entry scripts can
+		// be requested through data-script. 3.5.4 security fix.
+		const allowedScripts = [
+			'categories',
+			'custom-fields',
+			'dashboard',
+			'listings',
+			'settings'
+		];
+
 		document.querySelectorAll( '.acadp-require-js' ).forEach(( el ) => {
 			const script = el.dataset.script;			
+			if ( allowedScripts.indexOf( script ) === -1 ) {
+				return;
+			}
+
 			ACADPLoadScript( acadp_admin.plugin_url + 'admin/assets/js/' + script + '.js' );			
 		}); 
 		

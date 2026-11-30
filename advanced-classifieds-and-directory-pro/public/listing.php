@@ -22,6 +22,43 @@ if ( ! defined( 'WPINC' ) ) {
 class ACADP_Public_Listing {
 	
 	/**
+	 * Strip data-* attributes from a listing description when neither the author
+	 * nor the last editor can post raw HTML.
+	 *
+	 * Runs on 'the_content' at an early priority so it cleans the author's own
+	 * markup before shortcodes and other filters add theirs. This neutralises a
+	 * stored data-slick (or any other data-*) payload on the listing page,
+	 * including descriptions saved before this release. A listing that a
+	 * privileged user last edited is left alone, so staff-added markup is kept.
+	 * 3.5.4 security fix.
+	 *
+	 * @since  3.5.4
+	 * @param  string $content Content of the current post.
+	 * @return string $content Filtered content.
+	 */
+	public function filter_description( $content ) {
+		$post = get_post();
+
+		if ( ! $post || 'acadp_listings' !== $post->post_type ) {
+			return $content;
+		}
+
+		// Leave the content alone when a user who can post raw HTML authored or
+		// last edited the listing. A front-end submission sets no _edit_last, so a
+		// Subscriber cannot reach this skip.
+		if ( user_can( (int) $post->post_author, 'unfiltered_html' ) ) {
+			return $content;
+		}
+
+		$last_editor = (int) get_post_meta( $post->ID, '_edit_last', true );
+		if ( $last_editor > 0 && user_can( $last_editor, 'unfiltered_html' ) ) {
+			return $content;
+		}
+
+		return wp_kses( $content, acadp_get_listing_description_allowed_html() );
+	}
+	
+	/**
 	 * Filter the post content.
 	 *
 	 * @since  1.5.4

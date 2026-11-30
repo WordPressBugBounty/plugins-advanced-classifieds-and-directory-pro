@@ -289,7 +289,7 @@ export class ACADPDropdownTermsElement extends HTMLElement {
         };
 
         this._fetch( data, ( response ) => {
-            containerEl.querySelector( '.acadp-spinner' ).remove();
+            spinnerEl.remove(); // Safe even if another script already removed it from the page
             containerEl.querySelector( '.acadp-term-input' ).hidden = false;
 
             if ( response.status == 'success' ) {

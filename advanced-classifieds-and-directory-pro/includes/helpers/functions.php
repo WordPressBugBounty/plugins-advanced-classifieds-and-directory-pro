@@ -301,6 +301,154 @@ function acadp_current_user_can( $capability, $post_id = 0 ) {
 }
 
 /**
+ * Whether an attachment belongs to a listing, i.e. it was uploaded by the
+ * listing's author.
+ *
+ * The listing's "images" meta is not proof of ownership on its own, as its
+ * values are submitted by the user. So, this checks the attachment's author.
+ *
+ * @since  3.5.4
+ * @param  int  $attachment_id Attachment ID.
+ * @param  int  $listing_id    Listing ID.
+ * @return bool                True if the attachment belongs to the listing, false if not.
+ */
+function acadp_is_listing_attachment( $attachment_id, $listing_id ) {
+	$attachment_id = (int) $attachment_id;
+	$listing_id    = (int) $listing_id;
+
+	if ( $attachment_id <= 0 || $listing_id <= 0 ) {
+		return false;
+	}
+
+	$attachment = get_post( $attachment_id );
+	if ( empty( $attachment ) || 'attachment' !== $attachment->post_type ) {
+		return false;
+	}
+
+	$listing = get_post( $listing_id );
+	if ( empty( $listing ) || 'acadp_listings' !== $listing->post_type ) {
+		return false;
+	}
+
+	$listing_author_id = (int) $listing->post_author;
+	if ( $listing_author_id <= 0 ) {
+		return false;
+	}
+
+	return $listing_author_id === (int) $attachment->post_author;
+}
+
+/**
+ * Whether the current user can delete an attachment through the plugin.
+ *
+ * Allowed for a logged-in user who uploaded the attachment, or who can delete
+ * the given listing when the attachment is one of its images and belongs to it.
+ *
+ * @since  3.5.4
+ * @param  int  $attachment_id Attachment ID.
+ * @param  int  $listing_id    Optional. ID of the listing the attachment is removed from.
+ * @return bool                True if the current user can delete the attachment, false if not.
+ */
+function acadp_current_user_can_delete_attachment( $attachment_id, $listing_id = 0 ) {
+	$attachment_id   = (int) $attachment_id;
+	$listing_id      = (int) $listing_id;
+	$current_user_id = get_current_user_id();
+
+	// Guests can never delete an attachment.
+	if ( $current_user_id <= 0 || $attachment_id <= 0 ) {
+		return false;
+	}
+
+	$attachment = get_post( $attachment_id );
+	if ( empty( $attachment ) || 'attachment' !== $attachment->post_type ) {
+		return false;
+	}
+
+	// The current user uploaded this attachment.
+	if ( $current_user_id === (int) $attachment->post_author ) {
+		return true;
+	}
+
+	// Otherwise, the attachment must be one of the listing's images and belong to it.
+	if ( $listing_id <= 0 || 'acadp_listings' !== get_post_type( $listing_id ) ) {
+		return false;
+	}
+
+	$images = get_post_meta( $listing_id, 'images', true );
+	if ( ! is_array( $images ) || ! in_array( $attachment_id, array_map( 'intval', $images ), true ) ) {
+		return false;
+	}
+
+	if ( ! acadp_is_listing_attachment( $attachment_id, $listing_id ) ) {
+		return false;
+	}
+
+	return acadp_current_user_can( 'delete_acadp_listing', $listing_id );
+}
+
+/**
+ * Sanitize the image IDs submitted for a listing, keeping only the attachments
+ * the current user is allowed to attach.
+ *
+ * Call this before the listing's "images" meta is updated, so the IDs
+ * already stored on the listing can be kept.
+ *
+ * @since  3.5.4
+ * @param  array $images     Submitted image (attachment) IDs.
+ * @param  int   $listing_id Listing ID.
+ * @return array             Sanitized image IDs, re-indexed from 0.
+ */
+function acadp_sanitize_listing_images( $images, $listing_id ) {
+	$sanitized = array();
+
+	if ( ! is_array( $images ) ) {
+		return $sanitized;
+	}
+
+	$listing_id      = (int) $listing_id;
+	$current_user_id = get_current_user_id();
+
+	// Images already attached to this listing.
+	$stored_images = array();
+
+	if ( $listing_id > 0 ) {
+		$stored_images = get_post_meta( $listing_id, 'images', true );
+		$stored_images = is_array( $stored_images ) ? array_map( 'intval', $stored_images ) : array();
+	}
+
+	foreach ( $images as $image_id ) {
+		if ( ! is_scalar( $image_id ) ) {
+			continue;
+		}
+
+		$image_id = (int) $image_id;
+		if ( $image_id <= 0 ) {
+			continue;
+		}
+
+		$attachment = get_post( $image_id );
+		if ( empty( $attachment ) || 'attachment' !== $attachment->post_type ) {
+			continue;
+		}
+
+		// Note: a file is NOT accepted just because the listing's author uploaded it. Otherwise, a user
+		// who can edit others' listings could attach (and then delete) any of that author's media.
+		if ( $current_user_id > 0 && $current_user_id === (int) $attachment->post_author ) {
+			// Uploaded by the current user.
+			$sanitized[] = $image_id;
+		} elseif ( current_user_can( 'edit_post', $image_id ) ) {
+			// The current user can edit this media file (e.g. an administrator or editor).
+			$sanitized[] = $image_id;
+		} elseif ( in_array( $image_id, $stored_images, true ) ) {
+			// Already attached to this listing.
+			$sanitized[] = $image_id;
+		}
+	}
+
+	return $sanitized;
+}
+
+/**
  * Inserts a new key/value after the key in the array.
  *
  * @since  1.0.0
@@ -2464,4 +2612,33 @@ function acadp_status_messages() {
 
 	$html = apply_filters( 'acadp_status_message', $html, $status );	
 	echo $html;
+}
+
+/**
+ * Get the allowed HTML for a listing description saved by a user who lacks
+ * the 'unfiltered_html' capability.
+ *
+ * This is the standard 'post' allow-list with every data-* attribute removed
+ * from every element, so stored description markup cannot carry a data-slick
+ * (or any other data-*) payload into a client-side script. 3.5.4 security fix.
+ *
+ * @since  3.5.4
+ * @return array The allowed HTML tags and attributes.
+ */
+function acadp_get_listing_description_allowed_html() {
+	$allowed = wp_kses_allowed_html( 'post' );
+
+	foreach ( $allowed as $tag => $attributes ) {
+		if ( ! is_array( $attributes ) ) {
+			continue;
+		}
+
+		foreach ( array_keys( $attributes ) as $attribute ) {
+			if ( 0 === strpos( (string) $attribute, 'data-' ) ) {
+				unset( $allowed[ $tag ][ $attribute ] );
+			}
+		}
+	}
+
+	return $allowed;
 }

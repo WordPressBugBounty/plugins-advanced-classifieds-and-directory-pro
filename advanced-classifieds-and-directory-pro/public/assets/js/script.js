@@ -39,9 +39,27 @@ if ( ! window.ACADPLoadScript ) {
 	 */
 	$(function() {
 
-		// Load the required script files.
+		// Load the required script files. Only the plugin's own entry scripts can
+		// be requested through data-script. 3.5.4 security fix.
+		const allowedScripts = [
+			'checkout',
+			'forgot-password',
+			'listing-form',
+			'login-form',
+			'map',
+			'password-reset',
+			'register-form',
+			'search-form',
+			'single-listing',
+			'user-account'
+		];
+
 		document.querySelectorAll( '.acadp-require-js' ).forEach(( el ) => {
 			const script = el.dataset.script;			
+			if ( allowedScripts.indexOf( script ) === -1 ) {
+				return;
+			}
+
 			ACADPLoadScript( acadp.plugin_url + 'public/assets/js/' + script + '.js' );			
 		});
 		
@@ -96,8 +114,23 @@ if ( ! window.ACADPLoadScript ) {
 			backdropEl.innerHTML = '<div class="acadp-modal-backdrop"></div>';
 
 			buttonEl.addEventListener( 'click', () => {		
-				document.body.appendChild( backdropEl );				
-				$( modal ).addClass( 'open' );
+				// find() treats data-target only as a selector; $() would parse an
+				// HTML string. A value that is not a valid selector, or matches no
+				// modal, opens nothing. 3.5.4 security fix.
+				let $modalEl;
+
+				try {
+					$modalEl = $( document ).find( modal );
+				} catch ( error ) {
+					return;
+				}
+
+				if ( ! $modalEl.length ) {
+					return;
+				}
+
+				document.body.appendChild( backdropEl );
+				$modalEl.addClass( 'open' );
 			});
 		});
 

@@ -124,7 +124,12 @@ if ( ! window.ACADPValidateCheckboxGroup ) {
 				let value = Number( ( rangeEl.value - min ) * 100 / ( max - min ) );
 				let position = 10 - ( value * 0.2 );
 
-				bubbleEl.innerHTML = '<span>' + rangeEl.value + '</span>';
+				// Write the value as text, never as HTML. 3.5.4 security fix.
+				const spanEl = document.createElement( 'span' );
+				spanEl.textContent = rangeEl.value;
+
+				bubbleEl.textContent = '';
+				bubbleEl.appendChild( spanEl );
 				bubbleEl.style.left = 'calc(' + value + '% + (' + position + 'px))';
 			}
 
@@ -881,7 +886,11 @@ if ( ! window.ACADPValidateCheckboxGroup ) {
 		});
 
 		// Slick slider
-		if ( $.fn.slick ) {			
+		if ( $.fn.slick ) {
+			// Security: strip any data-slick the listing markup may carry, so it cannot
+			// override the options below (e.g. an attacker-supplied prevArrow). 3.5.4 security fix.
+			$( '.acadp-slider-for, .acadp-slider-nav' ).removeAttr( 'data-slick' ).removeData( 'slick' );
+
 			let $carousel = $( '.acadp-slider-for' ).slick({
 				rtl: ( parseInt( acadp.is_rtl ) ? true : false ),
   				asNavFor: '.acadp-slider-nav',
@@ -902,6 +911,7 @@ if ( ! window.ACADPValidateCheckboxGroup ) {
 					},
 					callbacks: {
 						elementParse: function( item ) {
+							item.type = 'image';
 							item.src = item.el.attr( 'src' );
 						},
 						open: function() {
@@ -944,7 +954,14 @@ if ( ! window.ACADPValidateCheckboxGroup ) {
 		// Magnific popup.
 		if ( $.fn.magnificPopup ) {		
 			$( '.acadp-image-popup' ).magnificPopup({
-				type: 'image'
+				type: 'image',
+				callbacks: {
+					// Security: force the image type so listing markup cannot select an
+					// inline/ajax popup that parses attacker HTML on click. 3.5.4 security fix.
+					elementParse: function( item ) {
+						item.type = 'image';
+					}
+				}
 			});
 		}
 		

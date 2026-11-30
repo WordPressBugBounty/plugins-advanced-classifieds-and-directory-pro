@@ -551,7 +551,7 @@ class ACADP_Public_Registration {
 	 * @since 1.5.6
 	 */
 	public function manage_actions() {
-		if ( 'POST' == $_SERVER['REQUEST_METHOD'] ) {		
+		if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' == $_SERVER['REQUEST_METHOD'] ) {
 			if ( isset( $_POST['acadp_user_account_nonce'] ) && wp_verify_nonce( $_POST['acadp_user_account_nonce'], 'acadp_update_user_account' ) ) {
 				$this->do_update_user_account();
 			}			

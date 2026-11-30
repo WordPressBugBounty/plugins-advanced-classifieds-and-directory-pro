@@ -63,7 +63,10 @@
 
 					let fields = {};						
 
-					$( formEl ).find( '.acadp-button-group' ).append( '<div class="acadp-spinner"></div>' );
+					// Keep a reference to this request's own spinner, so the reply removes only that one
+					// and not the spinners of other fields, such as the category dropdown's.
+					const $spinnerEl = $( '<div class="acadp-spinner"></div>' );
+					$( formEl ).find( '.acadp-button-group' ).append( $spinnerEl );
 
 					// Build fields input from cache
 					let cached = formEl.dataset.cache;
@@ -110,7 +113,7 @@
 					}
 					
 					$.post( acadp.ajax_url, data, function( response ) {
-						$( formEl ).find( '.acadp-spinner' ).remove();
+						$spinnerEl.remove();
 
 						formEl.querySelectorAll( '.acadp-form-group-custom-field' ).forEach(( el ) => {
 							el.remove();

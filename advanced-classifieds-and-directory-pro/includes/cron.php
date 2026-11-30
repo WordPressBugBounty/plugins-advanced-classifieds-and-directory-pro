@@ -316,7 +316,10 @@ class ACADP_Cron {
 					
 						if ( ! empty( $images ) ) {					
 							foreach ( $images as $image ) {
-								wp_delete_attachment( $image, true );
+								// Delete only the files that belong to this listing, never another user's media.
+								if ( acadp_is_listing_attachment( $image, $post->ID ) ) {
+									wp_delete_attachment( $image, true );
+								}
 							}					
 						}
 					}

@@ -86,7 +86,7 @@ class ACADP_Public {
 	 * @since 1.0.0
 	 */
 	public function output_buffer() {	
-		if ( 'POST' == $_SERVER['REQUEST_METHOD'] ) {		
+		if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' == $_SERVER['REQUEST_METHOD'] ) {
 			if ( ( isset( $_POST['acadp_listing_nonce'] )  && wp_verify_nonce( $_POST['acadp_listing_nonce'], 'acadp_save_listing' ) ) ||
 				( isset( $_POST['acadp_checkout_nonce'] ) && wp_verify_nonce( $_POST['acadp_checkout_nonce'], 'acadp_process_payment' ) ) ) {
 				ob_start();

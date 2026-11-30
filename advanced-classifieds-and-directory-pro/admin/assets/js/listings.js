@@ -37,7 +37,12 @@
 				let value = Number( ( rangeEl.value - min ) * 100 / ( max - min ) );
 				let position = 10 - ( value * 0.2 );
 
-				bubbleEl.innerHTML = '<span>' + rangeEl.value + '</span>';
+				// Write the value as text, never as HTML. 3.5.4 security fix.
+				const spanEl = document.createElement( 'span' );
+				spanEl.textContent = rangeEl.value;
+
+				bubbleEl.textContent = '';
+				bubbleEl.appendChild( spanEl );
 				bubbleEl.style.left = 'calc(' + value + '% + (' + position + 'px))';
 			};
 

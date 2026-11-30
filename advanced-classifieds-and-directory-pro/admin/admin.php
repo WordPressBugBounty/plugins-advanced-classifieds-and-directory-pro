@@ -798,33 +798,12 @@ class ACADP_Admin {
 			$attachment_id = isset( $_POST['attachment_id'] ) ? (int) $_POST['attachment_id'] : 0;		
 
 			if ( $attachment_id > 0 ) {
-				$attachment_author_id = (int) get_post_field( 'post_author', $attachment_id );
-				$current_user_id = get_current_user_id();
+				$listing_id = isset( $_POST['post_id'] ) ? (int) $_POST['post_id'] : 0;
 
-				$user_can_delete_this_attachment = false;
-
-				if ( $current_user_id === $attachment_author_id ) {
-					// This attachment was uploaded by the current user. So, he has the permission to delete it.
-					$user_can_delete_this_attachment = true;
-				} else {
-					// This attachment was NOT uploaded by the current user. 
-					$listing_id = isset( $_POST['post_id'] ) ? (int) $_POST['post_id'] : 0;
-
-					if ( $listing_id > 0 ) {
-						// Check if the attachment belongs to the listing?
-						$images = get_post_meta( $listing_id, 'images', true );
-									
-						if ( is_array( $images ) && in_array( $attachment_id, $images ) ) {		
-							// This attachment belongs to the listing. Any user with the 'delete_acadp_listing' capability can delete the attachment too.			
-							if ( acadp_current_user_can( 'delete_acadp_listing', $listing_id ) ) {
-								$user_can_delete_this_attachment = true;
-							}			
-						}
-					}
-				}
-
-				if ( $user_can_delete_this_attachment ) {	
-					wp_delete_attachment( $attachment_id, true );				
+				// Allowed only for the user who uploaded the attachment, or for a user who can delete
+				// the listing that the attachment belongs to.
+				if ( acadp_current_user_can_delete_attachment( $attachment_id, $listing_id ) ) {
+					wp_delete_attachment( $attachment_id, true );
 				}
 			}
 		}

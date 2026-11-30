@@ -80,7 +80,11 @@
 	$(function() {			
 		
 		// Slick slider
-		if ( $.fn.slick ) {			
+		if ( $.fn.slick ) {
+			// Security: strip any data-slick the listing markup may carry, so it cannot
+			// override the options below (e.g. an attacker-supplied prevArrow). 3.5.4 security fix.
+			$( '.acadp-slider-for, .acadp-slider-nav' ).removeAttr( 'data-slick' ).removeData( 'slick' );
+
 			let $carousel = $( '.acadp-slider-for' ).slick({
 				rtl: ( parseInt( acadp.is_rtl ) ? true : false ),
   				asNavFor: '.acadp-slider-nav',
@@ -101,6 +105,7 @@
 					},
 					callbacks: {
 						elementParse: function( item ) {
+							item.type = 'image';
 							item.src = item.el.attr( 'src' );
 						},
 						open: function() {
@@ -143,7 +148,14 @@
 		// Magnific popup
 		if ( $.fn.magnificPopup ) {		
 			$( '.acadp-image-popup' ).magnificPopup({
-				type: 'image'
+				type: 'image',
+				callbacks: {
+					// Security: force the image type so listing markup cannot select an
+					// inline/ajax popup that parses attacker HTML on click. 3.5.4 security fix.
+					elementParse: function( item ) {
+						item.type = 'image';
+					}
+				}
 			}); 
 		}
 		

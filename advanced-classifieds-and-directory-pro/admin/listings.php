@@ -330,7 +330,10 @@ class ACADP_Admin_Listings {
 			
 			if ( ! empty( $images ) ) {		
 				foreach ( $images as $image ) {
-					wp_delete_attachment( $image, true );
+					// Delete only the files that belong to this listing, never another user's media.
+					if ( acadp_is_listing_attachment( $image, $post_id ) ) {
+						wp_delete_attachment( $image, true );
+					}
 				}		
 			}
 		}	
@@ -496,8 +499,8 @@ class ACADP_Admin_Listings {
     		if ( wp_verify_nonce( $_POST['acadp_listing_images_nonce'], 'acadp_save_listing_images' ) ) {				
 				if ( isset( $_POST['images'] ) ) {				
 					// OK to save meta data
-					$images = array_filter( $_POST['images'] );
-					$images = array_map( 'intval', $images );
+					// Keep only the attachments the current user is allowed to attach to this listing.
+					$images = acadp_sanitize_listing_images( $_POST['images'], $post_id );
 	
         			if ( count( $images ) ) {						
             			update_post_meta( $post_id, 'images', $images );
