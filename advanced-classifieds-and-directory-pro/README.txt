@@ -6,7 +6,7 @@ Tags: business directory, classifieds, directory, listings, real estate
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 5.6.20
-Stable tag: 3.5.5
+Stable tag: 3.5.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -169,6 +169,14 @@ See our [FAQ](https://pluginsware.com/faq/) page, which is updated more regularl
 5. Others
 
 == Changelog ==
+
+= 3.5.6 =
+
+* Security Fix: A logged-in user with Subscriber access or above could store JavaScript in a listing's view count or status through the WordPress XML-RPC interface, which ran when an administrator opened the All Listings screen (CVE-2026-142131). Thanks to the security researcher "[Theklis](https://www.wordfence.com/threat-intel/vulnerabilities/researchers/theklis)" from [Wordfence](https://www.wordfence.com/).
+* Security Fix: Users below Editor can no longer change a listing's internal details, such as its featured status, expiry date or view count, through the WordPress XML-RPC interface.
+* Tweak: Hardened output escaping of the transaction ID and customer details in the payments list.
+* Fix: A listing with an invalid price no longer causes a fatal error on listing pages under PHP 8.
+* Fix: The payments list no longer logs PHP warnings when a customer's user account has been deleted.
 
 = 3.5.5 =
 
@@ -635,6 +643,6 @@ This is a major release and the plugin's front-end HTML layouts have been comple
 
 == Upgrade Notice ==
 
-= 3.5.5 =
+= 3.5.6 =
 
-Security release. Fixes several vulnerabilities that let users delete media files or run JavaScript on your site. Please update as soon as possible. [See changelog](https://wordpress.org/plugins/advanced-classifieds-and-directory-pro/#developers)
+Security release. Fixes a vulnerability that let logged-in users run JavaScript in your site's admin screens. Please update as soon as possible. [See changelog](https://wordpress.org/plugins/advanced-classifieds-and-directory-pro/#developers)

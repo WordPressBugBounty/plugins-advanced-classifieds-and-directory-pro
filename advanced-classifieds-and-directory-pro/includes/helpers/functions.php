@@ -709,6 +709,11 @@ function acadp_format_amount( $amount, $decimals = true, $currency_settings = ar
 	$thousands_sep = ! empty( $currency_settings[ 'thousands_separator' ] ) ? $currency_settings[ 'thousands_separator' ] : ',';
 	$decimal_sep = ! empty( $currency_settings[ 'decimal_separator' ] ) ? $currency_settings[ 'decimal_separator' ] : '.';
 
+	// A stored amount that is not a single value cannot be formatted
+	if ( ! is_scalar( $amount ) ) {
+		$amount = 0;
+	}
+
 	// Format the amount
 	if ( $decimal_sep == ',' && false !== ( $sep_found = strpos( $amount, $decimal_sep ) ) ) {
 		$whole = substr( $amount, 0, $sep_found );
@@ -736,7 +741,7 @@ function acadp_format_amount( $amount, $decimals = true, $currency_settings = ar
 		$decimals = 0;
 	}
 	
-	$formatted = number_format( $amount, $decimals, $decimal_sep, $thousands_sep );
+	$formatted = number_format( (double) $amount, $decimals, $decimal_sep, $thousands_sep );
 
 	return apply_filters( 'acadp_format_amount', $formatted, $amount, $decimals, $decimal_sep, $thousands_sep );	
 }

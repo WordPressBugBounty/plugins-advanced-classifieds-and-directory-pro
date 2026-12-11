@@ -177,6 +177,7 @@ class ACADP {
 		$plugin_admin_listings = new ACADP_Admin_Listings();
 		
 		$this->loader->add_action( 'init', $plugin_admin_listings, 'register_custom_post_type' );
+		$this->loader->add_action( 'init', $plugin_admin_listings, 'register_meta' );
 		
 		if ( is_admin() ) {
 			$this->loader->add_action( 'admin_menu', $plugin_admin_listings, 'admin_menu' );

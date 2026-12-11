@@ -245,13 +245,15 @@ class ACADP_Admin_Payments {
 				}
 				break;
 			case 'transaction_id' :
-				echo get_post_meta( $post_id, 'transaction_id', true );
+				echo esc_html( get_post_meta( $post_id, 'transaction_id', true ) );
 				break;
 			case 'customer' :
 				$user_info = get_userdata( $post->post_author );
 				
-				printf( '<p><a href="%s">%s</a></p>', get_edit_user_link( $user_info->ID ), $user_info->display_name );
-				echo $user_info->user_email;
+				if ( $user_info ) {
+					printf( '<p><a href="%s">%s</a></p>', esc_url( get_edit_user_link( $user_info->ID ) ), esc_html( $user_info->display_name ) );
+					echo esc_html( $user_info->user_email );
+				}
 				break;			
 			case 'date' :
 				$date = strtotime( $post->post_date );

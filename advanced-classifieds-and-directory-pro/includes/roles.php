@@ -127,6 +127,19 @@ class ACADP_Roles {
 			return $caps;
 		}
 
+		// Generic meta writes on a listing (XML-RPC custom fields and similar APIs) are limited to
+		// users who can edit others' listings. The plugin's own forms save meta directly and are
+		// not affected. Since 3.5.6.
+		if ( 'add_post_meta' == $cap || 'edit_post_meta' == $cap || 'delete_post_meta' == $cap ) {
+			$post = get_post( $args[0] );
+
+			if ( $post && 'acadp_listings' == $post->post_type && ! user_can( $user_id, 'edit_others_acadp_listings' ) ) {
+				$caps[] = 'do_not_allow';
+			}
+
+			return $caps;
+		}
+
 		// If editing, deleting, or reading a listing, get the post and post type object
 		if ( 'edit_acadp_listing' == $cap || 'delete_acadp_listing' == $cap || 'read_acadp_listing' == $cap ) {
 			$post = get_post( $args[0] );

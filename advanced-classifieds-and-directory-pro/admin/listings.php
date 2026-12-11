@@ -83,6 +83,17 @@ class ACADP_Admin_Listings {
 	}
 
 	/**
+	 * Register sanitization for the listing meta keys that must hold a number.
+	 *
+	 * @since 3.5.6
+	 */
+	public function register_meta() {
+		register_post_meta( 'acadp_listings', 'views', array(
+			'sanitize_callback' => 'absint'
+		) );
+	}
+
+	/**
 	 * Add "All Listings" menu & remove unwanted meta boxes.
 	 *
 	 * @since 1.7.3
@@ -691,7 +702,7 @@ class ACADP_Admin_Listings {
 	public function custom_column_content( $column, $post_id ) {	
 		switch ( $column ) {
 			case 'views' :
-				echo get_post_meta( $post_id, 'views', true );
+				echo (int) get_post_meta( $post_id, 'views', true );
 				break;
 			case 'featured' :
 				$value = get_post_meta( $post_id, 'featured', true );
@@ -718,7 +729,7 @@ class ACADP_Admin_Listings {
 			case 'status' :
 				$listing_status = get_post_meta( $post_id, 'listing_status', true );
 				
-				echo ( empty( $listing_status ) || 'post_status' == $listing_status ) ? get_post_status( $post_id ) : $listing_status;
+				echo esc_html( ( empty( $listing_status ) || 'post_status' == $listing_status ) ? get_post_status( $post_id ) : $listing_status );
 				break;
 		}		
 	}	
